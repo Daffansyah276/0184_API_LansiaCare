@@ -29,12 +29,14 @@ Layanan Backend REST API untuk aplikasi mobile **LansiaCare** (Digitalisasi Penc
 │   │   └── initDb.js         # Inisialisasi database & tabel otomatis
 │   ├── controllers/
 │   │   ├── authController.js
+│   │   ├── akunController.js
 │   │   ├── lansiaController.js
 │   │   └── jadwalController.js
 │   ├── middleware/
 │   │   └── authMiddleware.js # Verifikasi JWT (401) & RBAC (403)
 │   ├── routes/
 │   │   ├── authRoutes.js
+│   │   ├── akunRoutes.js
 │   │   ├── lansiaRoutes.js
 │   │   └── jadwalRoutes.js
 │   └── app.js
@@ -81,8 +83,19 @@ Authorization: Bearer <access_token_jwt>
 | `POST` | `/api/auth/refresh` | Publik | Memperbarui Access Token menggunakan `refresh_token` |
 | `GET` | `/api/auth/profile` | Petugas, Keluarga | Melihat profil akun yang sedang login |
 | `PUT` | `/api/auth/profile` | Petugas, Keluarga | Memperbarui profil akun pribadi |
+| `DELETE` | `/api/auth/profile` | Petugas, Keluarga | Menghapus akun pribadi |
 
-### 2. Data Peserta Lansia & Parameter Kesehatan Vital (`/api/lansia`)
+### 2. Manajemen Data Akun — CRUDS (`/api/akun`)
+
+| Method | Endpoint | Akses | Keterangan |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/akun?search=` | **Petugas** | Membaca daftar akun & pencarian (`nama_lengkap`, `username`, `role`) |
+| `GET` | `/api/akun/:id` | **Petugas** | Melihat detail akun berdasarkan ID |
+| `POST` | `/api/akun` | **Petugas** | Menambah akun baru |
+| `PUT` | `/api/akun/:id` | **Petugas** | Memperbarui data akun |
+| `DELETE` | `/api/akun/:id` | **Petugas** | Menghapus akun |
+
+### 3. Data Peserta Lansia & Parameter Kesehatan Vital (`/api/lansia`)
 
 | Method | Endpoint | Akses | Keterangan |
 | :--- | :--- | :--- | :--- |
@@ -95,7 +108,7 @@ Authorization: Bearer <access_token_jwt>
 
 > **Catatan RBAC:** Permintaan `POST`, `PUT`, dan `DELETE` dari peran `Keluarga` akan ditolak oleh server dengan status `403 Forbidden`.
 
-### 3. Jadwal Kegiatan Posyandu (`/api/jadwal`)
+### 4. Jadwal Kegiatan Posyandu (`/api/jadwal`)
 
 | Method | Endpoint | Akses | Keterangan |
 | :--- | :--- | :--- | :--- |

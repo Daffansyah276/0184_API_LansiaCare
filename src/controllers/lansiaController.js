@@ -27,9 +27,33 @@ function validatePositiveInt(value, fieldName, min, max) {
 async function getAllLansia(req, res, next) {
     try {
         const search = (req.query.search || req.query.q || '').trim();
+        const isKeluarga = req.user.role === 'Keluarga';
         let result;
 
-        if (search) {
+        if (isKeluarga) {
+            if (search) {
+                const pattern = `%${search}%`;
+                result = await pool.query(
+                    `SELECT id_lansia, nik, nama_lengkap, TO_CHAR(tanggal_lahir, 'YYYY-MM-DD') AS tanggal_lahir,
+                            jenis_kelamin, alamat, tensi_sistolik, tensi_diastolik, gula_darah,
+                            TO_CHAR(tanggal_periksa, 'YYYY-MM-DD') AS tanggal_periksa, id_akun
+                     FROM lansia
+                     WHERE id_akun = $1 AND (nama_lengkap ILIKE $2 OR nik ILIKE $2)
+                     ORDER BY id_lansia DESC`,
+                    [req.user.user_id, pattern]
+                );
+            } else {
+                result = await pool.query(
+                    `SELECT id_lansia, nik, nama_lengkap, TO_CHAR(tanggal_lahir, 'YYYY-MM-DD') AS tanggal_lahir,
+                            jenis_kelamin, alamat, tensi_sistolik, tensi_diastolik, gula_darah,
+                            TO_CHAR(tanggal_periksa, 'YYYY-MM-DD') AS tanggal_periksa, id_akun
+                     FROM lansia
+                     WHERE id_akun = $1
+                     ORDER BY id_lansia DESC`,
+                    [req.user.user_id]
+                );
+            }
+        } else if (search) {
             const pattern = `%${search}%`;
             result = await pool.query(
                 `SELECT id_lansia, nik, nama_lengkap, TO_CHAR(tanggal_lahir, 'YYYY-MM-DD') AS tanggal_lahir,
@@ -69,14 +93,24 @@ async function getLansiaById(req, res, next) {
             });
         }
 
-        const result = await pool.query(
-            `SELECT id_lansia, nik, nama_lengkap, TO_CHAR(tanggal_lahir, 'YYYY-MM-DD') AS tanggal_lahir,
-                    jenis_kelamin, alamat, tensi_sistolik, tensi_diastolik, gula_darah,
-                    TO_CHAR(tanggal_periksa, 'YYYY-MM-DD') AS tanggal_periksa, id_akun
-             FROM lansia
-             WHERE id_lansia = $1`,
-            [id]
-        );
+        const isKeluarga = req.user.role === 'Keluarga';
+        const result = isKeluarga
+            ? await pool.query(
+                `SELECT id_lansia, nik, nama_lengkap, TO_CHAR(tanggal_lahir, 'YYYY-MM-DD') AS tanggal_lahir,
+                        jenis_kelamin, alamat, tensi_sistolik, tensi_diastolik, gula_darah,
+                        TO_CHAR(tanggal_periksa, 'YYYY-MM-DD') AS tanggal_periksa, id_akun
+                 FROM lansia
+                 WHERE id_lansia = $1 AND id_akun = $2`,
+                [id, req.user.user_id]
+            )
+            : await pool.query(
+                `SELECT id_lansia, nik, nama_lengkap, TO_CHAR(tanggal_lahir, 'YYYY-MM-DD') AS tanggal_lahir,
+                        jenis_kelamin, alamat, tensi_sistolik, tensi_diastolik, gula_darah,
+                        TO_CHAR(tanggal_periksa, 'YYYY-MM-DD') AS tanggal_periksa, id_akun
+                 FROM lansia
+                 WHERE id_lansia = $1`,
+                [id]
+            );
 
         if (result.rowCount === 0) {
             return res.status(404).json({
@@ -105,7 +139,8 @@ async function createLansia(req, res, next) {
             tensi_sistolik,
             tensi_diastolik,
             gula_darah,
-            tanggal_periksa
+            tanggal_periksa,
+            id_akun
         } = req.body || {};
 
         if (!nik || !nama_lengkap || !tanggal_lahir || !jenis_kelamin || !alamat) {
@@ -175,6 +210,10 @@ async function createLansia(req, res, next) {
             });
         }
 
+        const targetIdAkun = id_akun !== undefined && id_akun !== null && Number.isInteger(Number(id_akun)) && Number(id_akun) > 0
+            ? Number(id_akun)
+            : null;
+
         const result = await pool.query(
             `INSERT INTO lansia (
                 nik, nama_lengkap, tanggal_lahir, jenis_kelamin, alamat,
@@ -193,7 +232,7 @@ async function createLansia(req, res, next) {
                 diastolikCheck.value,
                 gulaCheck.value,
                 cleanTanggalPeriksa,
-                req.user.user_id
+                targetIdAkun
             ]
         );
 
@@ -217,7 +256,13 @@ async function updateLansia(req, res, next) {
             });
         }
 
-        const existing = await pool.query('SELECT * FROM lansia WHERE id_lansia = $1', [id]);
+        const existing = await pool.query(
+            `SELECT id_lansia, nik, nama_lengkap, TO_CHAR(tanggal_lahir, 'YYYY-MM-DD') AS tanggal_lahir,
+                    jenis_kelamin, alamat, tensi_sistolik, tensi_diastolik, gula_darah,
+                    TO_CHAR(tanggal_periksa, 'YYYY-MM-DD') AS tanggal_periksa, id_akun
+             FROM lansia WHERE id_lansia = $1`,
+            [id]
+        );
         if (existing.rowCount === 0) {
             return res.status(404).json({
                 status: 'error',
@@ -235,7 +280,8 @@ async function updateLansia(req, res, next) {
             tensi_sistolik,
             tensi_diastolik,
             gula_darah,
-            tanggal_periksa
+            tanggal_periksa,
+            id_akun
         } = req.body || {};
 
         const cleanNik = String(nik).trim();
@@ -259,7 +305,7 @@ async function updateLansia(req, res, next) {
 
         const finalTanggalLahir = tanggal_lahir
             ? String(tanggal_lahir).trim()
-            : current.tanggal_lahir.toISOString().slice(0, 10);
+            : current.tanggal_lahir;
 
         if (!DATE_REGEX.test(finalTanggalLahir)) {
             return res.status(400).json({
@@ -307,9 +353,7 @@ async function updateLansia(req, res, next) {
             tensi_diastolik !== undefined ||
             gula_darah !== undefined;
 
-        let finalTanggalPeriksa = current.tanggal_periksa
-            ? current.tanggal_periksa.toISOString().slice(0, 10)
-            : null;
+        let finalTanggalPeriksa = current.tanggal_periksa || null;
 
         if (tanggal_periksa !== undefined) {
             finalTanggalPeriksa = tanggal_periksa ? String(tanggal_periksa).trim() : null;
@@ -324,6 +368,10 @@ async function updateLansia(req, res, next) {
             });
         }
 
+        const finalIdAkun = id_akun !== undefined
+            ? (id_akun !== null && Number.isInteger(Number(id_akun)) && Number(id_akun) > 0 ? Number(id_akun) : null)
+            : current.id_akun;
+
         const result = await pool.query(
             `UPDATE lansia
              SET nik = $1,
@@ -335,8 +383,9 @@ async function updateLansia(req, res, next) {
                  tensi_diastolik = $7,
                  gula_darah = $8,
                  tanggal_periksa = $9,
+                 id_akun = $10,
                  updated_at = CURRENT_TIMESTAMP
-             WHERE id_lansia = $10
+             WHERE id_lansia = $11
              RETURNING id_lansia, nik, nama_lengkap, TO_CHAR(tanggal_lahir, 'YYYY-MM-DD') AS tanggal_lahir,
                        jenis_kelamin, alamat, tensi_sistolik, tensi_diastolik, gula_darah,
                        TO_CHAR(tanggal_periksa, 'YYYY-MM-DD') AS tanggal_periksa, id_akun`,
@@ -350,6 +399,7 @@ async function updateLansia(req, res, next) {
                 diastolikCheck.value,
                 gulaCheck.value,
                 finalTanggalPeriksa,
+                finalIdAkun,
                 id
             ]
         );

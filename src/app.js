@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 
 const authRoutes = require('./routes/authRoutes');
+const akunRoutes = require('./routes/akunRoutes');
 const lansiaRoutes = require('./routes/lansiaRoutes');
 const jadwalRoutes = require('./routes/jadwalRoutes');
 
@@ -19,6 +20,7 @@ app.get('/', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/akun', akunRoutes);
 app.use('/api/lansia', lansiaRoutes);
 app.use('/api/jadwal', jadwalRoutes);
 

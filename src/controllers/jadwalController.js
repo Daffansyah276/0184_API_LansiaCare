@@ -132,7 +132,12 @@ async function updateJadwal(req, res, next) {
             });
         }
 
-        const existing = await pool.query('SELECT * FROM jadwal WHERE id_jadwal = $1', [id]);
+        const existing = await pool.query(
+            `SELECT id_jadwal, nama_kegiatan, TO_CHAR(tanggal, 'YYYY-MM-DD') AS tanggal,
+                    waktu, lokasi, keterangan, id_akun
+             FROM jadwal WHERE id_jadwal = $1`,
+            [id]
+        );
         if (existing.rowCount === 0) {
             return res.status(404).json({
                 status: 'error',
@@ -152,7 +157,7 @@ async function updateJadwal(req, res, next) {
         const cleanNama = String(nama_kegiatan).trim();
         const cleanTanggal = tanggal
             ? String(tanggal).trim()
-            : current.tanggal.toISOString().slice(0, 10);
+            : current.tanggal;
         const cleanWaktu = String(waktu).trim();
         const cleanLokasi = String(lokasi).trim();
         const cleanKeterangan = keterangan !== undefined

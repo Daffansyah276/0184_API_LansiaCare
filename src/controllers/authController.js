@@ -310,10 +310,54 @@ async function updateProfile(req, res, next) {
     }
 }
 
+async function deleteProfile(req, res, next) {
+    try {
+        const result = await pool.query(
+            'DELETE FROM akun WHERE id_akun = $1 RETURNING id_akun, nama_lengkap, username, role',
+            [req.user.user_id]
+        );
+
+        if (result.rowCount === 0) {
+            return res.status(404).json({
+                status: 'error',
+                message: 'Akun tidak ditemukan.'
+            });
+        }
+
+        return res.status(200).json({
+            status: 'success',
+            message: 'Akun berhasil dihapus.',
+            data: result.rows[0]
+        });
+    } catch (err) {
+        next(err);
+    }
+}
+
+async function getKeluargaAccounts(req, res, next) {
+    try {
+        const result = await pool.query(
+            `SELECT id_akun, nama_lengkap, username, role
+             FROM akun
+             WHERE role = 'Keluarga'
+             ORDER BY nama_lengkap ASC`
+        );
+
+        return res.status(200).json({
+            status: 'success',
+            data: result.rows
+        });
+    } catch (err) {
+        next(err);
+    }
+}
+
 module.exports = {
     register,
     login,
     refreshToken,
     getProfile,
-    updateProfile
+    updateProfile,
+    deleteProfile,
+    getKeluargaAccounts
 };

@@ -197,7 +197,7 @@ async function createLansia(req, res, next) {
             });
         }
 
-        const sistolikCheck = validatePositiveInt(tensi_sistolik, 'Tekanan darah sistolik', 40, 300);
+        const sistolikCheck = validatePositiveInt(tensi_sistolik, 'Tekanan darah sistolik', 40, 200);
         if (!sistolikCheck.valid) {
             return res.status(400).json({ status: 'error', message: sistolikCheck.message });
         }
@@ -207,7 +207,7 @@ async function createLansia(req, res, next) {
             return res.status(400).json({ status: 'error', message: diastolikCheck.message });
         }
 
-        const gulaCheck = validatePositiveInt(gula_darah, 'Kadar gula darah', 20, 1000);
+        const gulaCheck = validatePositiveInt(gula_darah, 'Kadar gula darah', 20, 200);
         if (!gulaCheck.valid) {
             return res.status(400).json({ status: 'error', message: gulaCheck.message });
         }
@@ -361,7 +361,7 @@ async function updateLansia(req, res, next) {
         const diastolikVal = tensi_diastolik !== undefined ? tensi_diastolik : current.tensi_diastolik;
         const gulaVal = gula_darah !== undefined ? gula_darah : current.gula_darah;
 
-        const sistolikCheck = validatePositiveInt(sistolikVal, 'Tekanan darah sistolik', 40, 300);
+        const sistolikCheck = validatePositiveInt(sistolikVal, 'Tekanan darah sistolik', 40, 200);
         if (!sistolikCheck.valid) {
             return res.status(400).json({ status: 'error', message: sistolikCheck.message });
         }
@@ -371,7 +371,7 @@ async function updateLansia(req, res, next) {
             return res.status(400).json({ status: 'error', message: diastolikCheck.message });
         }
 
-        const gulaCheck = validatePositiveInt(gulaVal, 'Kadar gula darah', 20, 1000);
+        const gulaCheck = validatePositiveInt(gulaVal, 'Kadar gula darah', 20, 200);
         if (!gulaCheck.valid) {
             return res.status(400).json({ status: 'error', message: gulaCheck.message });
         }
@@ -461,7 +461,7 @@ async function updatePemeriksaanVital(req, res, next) {
             });
         }
 
-        const sistolikCheck = validatePositiveInt(tensi_sistolik, 'Tekanan darah sistolik', 40, 300);
+        const sistolikCheck = validatePositiveInt(tensi_sistolik, 'Tekanan darah sistolik', 40, 200);
         if (!sistolikCheck.valid || sistolikCheck.value === null) {
             return res.status(400).json({
                 status: 'error',
@@ -477,7 +477,7 @@ async function updatePemeriksaanVital(req, res, next) {
             });
         }
 
-        const gulaCheck = validatePositiveInt(gula_darah, 'Kadar gula darah', 20, 1000);
+        const gulaCheck = validatePositiveInt(gula_darah, 'Kadar gula darah', 20, 200);
         if (!gulaCheck.valid || gulaCheck.value === null) {
             return res.status(400).json({
                 status: 'error',

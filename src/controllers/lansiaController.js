@@ -171,6 +171,13 @@ async function createLansia(req, res, next) {
                 message: 'Format tanggal_lahir harus YYYY-MM-DD.'
             });
         }
+        const birthYear = Number(String(tanggal_lahir).trim().slice(0, 4));
+        if (birthYear < 1920 || birthYear > 1985) {
+            return res.status(400).json({
+                status: 'error',
+                message: 'Tahun lahir peserta lansia harus antara 1920 hingga 1985.'
+            });
+        }
 
         if (!VALID_GENDER.includes(String(jenis_kelamin).trim())) {
             return res.status(400).json({
@@ -318,6 +325,13 @@ async function updateLansia(req, res, next) {
             return res.status(400).json({
                 status: 'error',
                 message: 'Format tanggal_lahir harus YYYY-MM-DD.'
+            });
+        }
+        const birthYear = Number(finalTanggalLahir.slice(0, 4));
+        if (birthYear < 1920 || birthYear > 1985) {
+            return res.status(400).json({
+                status: 'error',
+                message: 'Tahun lahir peserta lansia harus antara 1920 hingga 1985.'
             });
         }
 

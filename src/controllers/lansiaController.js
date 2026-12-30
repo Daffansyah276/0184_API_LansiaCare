@@ -150,6 +150,13 @@ async function createLansia(req, res, next) {
             });
         }
 
+        if (/\d/.test(String(nama_lengkap).trim())) {
+            return res.status(400).json({
+                status: 'error',
+                message: 'Nama lengkap tidak boleh mengandung angka.'
+            });
+        }
+
         const cleanNik = String(nik).trim();
         if (!NIK_REGEX.test(cleanNik)) {
             return res.status(400).json({
@@ -326,6 +333,13 @@ async function updateLansia(req, res, next) {
             return res.status(400).json({
                 status: 'error',
                 message: 'Nama lengkap dan alamat tidak boleh kosong.'
+            });
+        }
+
+        if (/\d/.test(String(nama_lengkap).trim())) {
+            return res.status(400).json({
+                status: 'error',
+                message: 'Nama lengkap tidak boleh mengandung angka.'
             });
         }
 

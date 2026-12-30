@@ -50,12 +50,26 @@ async function register(req, res, next) {
 
         const cleanNama = String(nama_lengkap).trim();
         const cleanUsername = String(username).trim();
+
+        if (!cleanNama || /\d/.test(cleanNama)) {
+            return res.status(400).json({
+                status: 'error',
+                message: 'Nama lengkap wajib diisi dan tidak boleh mengandung angka.'
+            });
+        }
         const cleanRole = String(role).trim();
 
         if (!cleanNama) {
             return res.status(400).json({
                 status: 'error',
                 message: 'Nama lengkap tidak boleh kosong.'
+            });
+        }
+
+        if (/\d/.test(cleanNama)) {
+            return res.status(400).json({
+                status: 'error',
+                message: 'Nama lengkap tidak boleh mengandung angka.'
             });
         }
 
@@ -248,6 +262,13 @@ async function updateProfile(req, res, next) {
 
         const cleanNama = String(nama_lengkap).trim();
         const cleanUsername = String(username).trim();
+
+        if (!cleanNama || /\d/.test(cleanNama)) {
+            return res.status(400).json({
+                status: 'error',
+                message: 'Nama lengkap wajib diisi dan tidak boleh mengandung angka.'
+            });
+        }
 
         if (!validateUsernameOrEmail(cleanUsername)) {
             return res.status(400).json({

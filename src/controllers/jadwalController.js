@@ -2,6 +2,24 @@ const pool = require('../config/db');
 
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
+function validateJadwalDateRange(dateStr) {
+    if (!DATE_REGEX.test(dateStr)) {
+        return 'Format tanggal harus YYYY-MM-DD.';
+    }
+    const today = new Date();
+    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    const maxYear = today.getFullYear() + 5;
+    const maxDateStr = `${maxYear}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+    if (dateStr < todayStr) {
+        return 'Tanggal pelaksanaan tidak boleh di masa lalu.';
+    }
+    if (dateStr > maxDateStr) {
+        return 'Tanggal pelaksanaan maksimal 5 tahun ke depan.';
+    }
+    return null;
+}
+
 async function getAllJadwal(req, res, next) {
     try {
         const search = (req.query.search || req.query.q || '').trim();
@@ -97,10 +115,11 @@ async function createJadwal(req, res, next) {
             });
         }
 
-        if (!DATE_REGEX.test(cleanTanggal)) {
+        const dateError = validateJadwalDateRange(cleanTanggal);
+        if (dateError) {
             return res.status(400).json({
                 status: 'error',
-                message: 'Format tanggal harus YYYY-MM-DD.'
+                message: dateError
             });
         }
 
@@ -171,10 +190,11 @@ async function updateJadwal(req, res, next) {
             });
         }
 
-        if (!DATE_REGEX.test(cleanTanggal)) {
+        const dateError = validateJadwalDateRange(cleanTanggal);
+        if (dateError) {
             return res.status(400).json({
                 status: 'error',
-                message: 'Format tanggal harus YYYY-MM-DD.'
+                message: dateError
             });
         }
 
